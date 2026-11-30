@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Teacher Dashboard — Student Resource Hub</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<div class="app-shell">
+  <nav class="sidebar">
+    <div class="brand-mini"><div class="logo">SRH</div><span>Teacher Hub</span></div>
+
+    <button class="nav-item active" data-section="requests">Student Requests</button>
+    <button class="nav-item" data-section="accounts">Student Account Management</button>
+    <button class="nav-item" data-section="availability">Manage Availability</button>
+    <button class="nav-item" data-section="sessions">Scheduled Sessions</button>
+    <button class="nav-item" id="openChangePasswordBtn">Change Password</button>
+
+    <div class="nav-spacer"></div>
+    <div class="user-chip">
+      <b id="teacherNameLabel">—</b>
+      <span id="teacherUsernameLabel">—</span>
+    </div>
+    <button class="nav-item" id="logoutBtn">Log Out</button>
+  </nav>
+
+  <main class="main">
+
+    <!-- Student Requests (view + approve/decline) -->
+    <section class="view active" id="view-requests">
+      <h2>Student Requests</h2>
+      <p class="subtitle">Review, approve, or decline requests from students.</p>
+      <div class="card">
+        <div class="search-row">
+          <select id="requestStatusFilter" style="max-width:220px;">
+            <option value="">All statuses</option>
+            <option value="pending" selected>Pending</option>
+            <option value="approved">Approved</option>
+            <option value="declined">Declined</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+        <div id="requestsList"></div>
+      </div>
+    </section>
+
+    <!-- Student Account Management -->
+    <section class="view" id="view-accounts">
+      <h2>Student Account Management</h2>
+      <p class="subtitle">Create accounts, search students, and manage passwords &amp; status.</p>
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:16px;">
+          <div class="search-row" style="margin:0; flex:1;">
+            <input type="text" id="studentSearchInput" placeholder="Search by name or Student ID…" />
+          </div>
+          <button class="btn" id="newStudentBtn">+ New Student Account</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Student ID</th><th>Name</th><th>Account Status</th><th>Password Status</th><th>Created</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="studentsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Manage Availability -->
+    <section class="view" id="view-availability">
+      <h2>Manage Availability</h2>
+      <p class="subtitle">Let students see when you're generally free for sessions.</p>
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-title">Add Availability</div>
+          <form id="availabilityForm">
+            <label class="field" for="availDay">Day of week</label>
+            <select id="availDay">
+              <option value="1">Monday</option>
+              <option value="2">Tuesday</option>
+              <option value="3">Wednesday</option>
+              <option value="4">Thursday</option>
+              <option value="5">Friday</option>
+              <option value="6">Saturday</option>
+              <option value="0">Sunday</option>
+            </select>
+            <div class="grid-2">
+              <div>
+                <label class="field" for="availStart">Start time</label>
+                <input type="time" id="availStart" required />
+              </div>
+              <div>
+                <label class="field" for="availEnd">End time</label>
+                <input type="time" id="availEnd" required />
+              </div>
+            </div>
+            <button type="submit" class="btn" style="margin-top:20px;">Add Slot</button>
+          </form>
+        </div>
+        <div class="card">
+          <div class="section-title">Your Weekly Availability</div>
+          <div id="availabilityList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Scheduled Sessions -->
+    <section class="view" id="view-sessions">
+      <h2>Scheduled Sessions</h2>
+      <p class="subtitle">Upcoming sessions created from approved requests.</p>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Student</th><th>Date</th><th>Time</th><th>Status</th><th></th></tr>
+            </thead>
+            <tbody id="sessionsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- Change Password Modal -->
+<div class="modal-overlay" id="pwModalOverlay" hidden>
+  <div class="modal">
+    <h3 id="pwModalTitle">Change Password</h3>
+    <p class="lead" id="pwModalLead"></p>
+    <div id="pwAlert" class="alert error" hidden></div>
+    <form id="pwForm">
+      <label class="field" for="pwCurrent">Current password</label>
+      <input type="password" id="pwCurrent" autocomplete="current-password" required />
+      <label class="field" for="pwNew">New password</label>
+      <input type="password" id="pwNew" autocomplete="new-password" minlength="8" required />
+      <label class="field" for="pwConfirm">Confirm new password</label>
+      <input type="password" id="pwConfirm" autocomplete="new-password" minlength="8" required />
+      <div class="actions">
+        <button type="button" class="btn secondary" id="pwCancelBtn">Cancel</button>
+        <button type="submit" class="btn">Save Password</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- New Student Account Modal -->
+<div class="modal-overlay" id="newStudentModalOverlay" hidden>
+  <div class="modal">
+    <h3>Create Student Account</h3>
+    <p class="lead">Leave Student ID or password blank to auto-generate.</p>
+    <div id="newStudentAlert" class="alert error" hidden></div>
+    <form id="newStudentForm">
+      <label class="field" for="nsName">Student name</label>
+      <input type="text" id="nsName" required />
+      <label class="field" for="nsStudentId">Student ID (optional)</label>
+      <input type="text" id="nsStudentId" placeholder="Auto-generated if blank" />
+      <label class="field" for="nsPassword">Temporary password (optional)</label>
+      <input type="text" id="nsPassword" placeholder="Auto-generated if blank" />
+      <div class="actions">
+        <button type="button" class="btn secondary" id="nsCancelBtn">Cancel</button>
+        <button type="submit" class="btn">Create Account</button>
+      </div>
+    </form>
+    <div id="newStudentResult" hidden>
+      <div class="credential-box">
+        <div class="row"><span>Student ID</span><b id="resultStudentId"></b></div>
+        <div class="row"><span>Temporary password</span><b id="resultPassword"></b></div>
+      </div>
+      <p class="lead" style="margin-top:12px;">Share these with the student securely. They'll be required to set a new password the first time they log in.</p>
+      <div class="actions"><button type="button" class="btn" id="nsDoneBtn">Done</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- Reset Password Modal -->
+<div class="modal-overlay" id="resetPwModalOverlay" hidden>
+  <div class="modal">
+    <h3>Reset Student Password</h3>
+    <p class="lead">Student: <b id="rpStudentName"></b> (ID: <span id="rpStudentId"></span>)</p>
+    <div id="resetPwAlert" class="alert error" hidden></div>
+    <form id="resetPwForm">
+      <label class="field" for="rpNewPassword">New temporary password (optional)</label>
+      <input type="text" id="rpNewPassword" placeholder="Leave blank to auto-generate" />
+      <p class="lead" style="margin-top:10px;">The student will be required to change this password the next time they log in.</p>
+      <div class="actions">
+        <button type="button" class="btn secondary" id="rpCancelBtn">Cancel</button>
+        <button type="submit" class="btn">Confirm Reset</button>
+      </div>
+    </form>
+    <div id="resetPwResult" hidden>
+      <div class="credential-box">
+        <div class="row"><span>Student ID</span><b id="rpResultStudentId"></b></div>
+        <div class="row"><span>New temporary password</span><b id="rpResultPassword"></b></div>
+      </div>
+      <div class="actions"><button type="button" class="btn" id="rpDoneBtn">Done</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- Approve Request Modal -->
+<div class="modal-overlay" id="approveModalOverlay" hidden>
+  <div class="modal">
+    <h3>Approve Request</h3>
+    <p class="lead">Confirm a session date and time for <b id="apStudentName"></b>.</p>
+    <div id="approveAlert" class="alert error" hidden></div>
+    <form id="approveForm">
+      <label class="field" for="apDate">Session date</label>
+      <input type="date" id="apDate" required />
+      <div class="grid-2">
+        <div>
+          <label class="field" for="apStart">Start time</label>
+          <input type="time" id="apStart" required />
+        </div>
+        <div>
+          <label class="field" for="apEnd">End time</label>
+          <input type="time" id="apEnd" required />
+        </div>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn secondary" id="apCancelBtn">Cancel</button>
+        <button type="submit" class="btn">Approve &amp; Schedule</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/common.js"></script>
+<script src="js/teacher.js"></script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Student Dashboard — Student Resource Hub</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<div class="app-shell">
+  <nav class="sidebar">
+    <div class="brand-mini"><div class="logo">SRH</div><span>Student Hub</span></div>
+
+    <button class="nav-item active" data-section="request">Request a Teacher</button>
+    <button class="nav-item" data-section="find">Find a Teacher</button>
+    <button class="nav-item" data-section="myrequests">My Requests</button>
+    <button class="nav-item" id="openChangePasswordBtn">Change Password</button>
+
+    <div class="nav-spacer"></div>
+    <div class="user-chip">
+      <b id="studentNameLabel">—</b>
+      Student ID: <span id="studentIdLabel">—</span>
+    </div>
+    <button class="nav-item" id="logoutBtn">Log Out</button>
+  </nav>
+
+  <main class="main">
+
+    <!-- Request a Teacher -->
+    <section class="view active" id="view-request">
+      <h2>Request a Teacher</h2>
+      <p class="subtitle">Pick a teacher and let them know what you need help with.</p>
+      <div class="card">
+        <div id="requestAlert" class="alert" hidden></div>
+        <form id="requestForm">
+          <label class="field" for="reqTeacherSelect">Teacher</label>
+          <select id="reqTeacherSelect" required></select>
+
+          <label class="field" for="reqMessage">What do you need help with?</label>
+          <textarea id="reqMessage" maxlength="1000" placeholder="e.g. I'm stuck on chapter 4 homework, problems 5–10."></textarea>
+
+          <div class="grid-2">
+            <div>
+              <label class="field" for="reqDate">Preferred date (optional)</label>
+              <input type="date" id="reqDate" />
+            </div>
+            <div>
+              <label class="field" for="reqTime">Preferred time (optional)</label>
+              <input type="time" id="reqTime" />
+            </div>
+          </div>
+
+          <button type="submit" class="btn" style="margin-top:20px;">Send Request</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Find a Teacher -->
+    <section class="view" id="view-find">
+      <h2>Find a Teacher</h2>
+      <p class="subtitle">Browse available teachers by name or subject.</p>
+      <div class="card">
+        <div class="search-row">
+          <input type="text" id="findSearchInput" placeholder="Search by name or subject…" />
+        </div>
+        <div id="teacherList"></div>
+      </div>
+    </section>
+
+    <!-- My Requests -->
+    <section class="view" id="view-myrequests">
+      <h2>My Requests</h2>
+      <p class="subtitle">Track the status of help you've requested.</p>
+      <div class="card">
+        <div id="myRequestsList"></div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- Change Password Modal (also used for the forced first-login change) -->
+<div class="modal-overlay" id="pwModalOverlay" hidden>
+  <div class="modal">
+    <h3 id="pwModalTitle">Change Password</h3>
+    <p class="lead" id="pwModalLead"></p>
+    <div id="pwAlert" class="alert error" hidden></div>
+    <form id="pwForm">
+      <label class="field" for="pwCurrent">Current password</label>
+      <input type="password" id="pwCurrent" autocomplete="current-password" required />
+      <label class="field" for="pwNew">New password</label>
+      <input type="password" id="pwNew" autocomplete="new-password" minlength="8" required />
+      <label class="field" for="pwConfirm">Confirm new password</label>
+      <input type="password" id="pwConfirm" autocomplete="new-password" minlength="8" required />
+      <div class="actions">
+        <button type="button" class="btn secondary" id="pwCancelBtn">Cancel</button>
+        <button type="submit" class="btn">Save Password</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/common.js"></script>
+<script src="js/student.js"></script>
+</body>
+</html>

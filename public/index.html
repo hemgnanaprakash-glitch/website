@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Student Resource Hub</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="login-page">
+
+<div class="login-shell">
+  <div class="brand">
+    <div class="logo">SRH</div>
+    <h1>Student Resource Hub</h1>
+    <p>Sign in to continue</p>
+  </div>
+
+  <div class="card">
+    <div class="role-tabs">
+      <button type="button" id="tabStudent" class="active">Student Login</button>
+      <button type="button" id="tabTeacher">Teacher Login</button>
+    </div>
+
+    <div id="loginAlert" class="alert error" hidden></div>
+
+    <!-- STUDENT LOGIN -->
+    <form id="studentForm" class="login-form active">
+      <label class="field" for="studentId">Student ID / Username</label>
+      <input type="text" id="studentId" autocomplete="username" required />
+
+      <label class="field" for="studentPassword">Password</label>
+      <input type="password" id="studentPassword" autocomplete="current-password" required />
+
+      <button type="submit" class="btn" style="width:100%; margin-top:20px;">Log In</button>
+      <p class="helper-link">Forgot your password? Contact your teacher — they can reset it for you.</p>
+      <p class="helper-link">Students do not need an email address to use this system.</p>
+    </form>
+
+    <!-- TEACHER LOGIN -->
+    <form id="teacherForm" class="login-form">
+      <label class="field" for="teacherUsername">Teacher Username</label>
+      <input type="text" id="teacherUsername" autocomplete="username" required />
+
+      <label class="field" for="teacherPassword">Password</label>
+      <input type="password" id="teacherPassword" autocomplete="current-password" required />
+
+      <button type="submit" class="btn" style="width:100%; margin-top:20px;">Log In</button>
+      <p class="helper-link">Secure teacher dashboard — for authorized staff only.</p>
+    </form>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/login.js"></script>
+</body>
+</html>

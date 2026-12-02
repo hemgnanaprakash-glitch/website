@@ -6,6 +6,9 @@ const { attachAuth, requireFetchHeader } = require('./src/auth');
 const authRoutes = require('./src/routes/auth');
 const studentRoutes = require('./src/routes/student');
 const teacherRoutes = require('./src/routes/teacher');
+const { seedFromEnv } = require('./src/seed');
+
+seedFromEnv();
 
 const app = express();
 app.disable('x-powered-by');

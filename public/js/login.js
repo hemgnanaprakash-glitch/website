@@ -46,6 +46,25 @@ teacherForm.addEventListener('submit', async (e) => {
   }
 });
 
+// Demo mode: one-click sign-in buttons for visitors without an account.
+async function demoLogin(role) {
+  alertBox.hidden = true;
+  try {
+    await api('/api/auth/demo-login', { method: 'POST', body: { role } });
+    window.location.href = role === 'student' ? '/student' : '/teacher';
+  } catch (err) {
+    showError(err.message);
+  }
+}
+document.getElementById('demoStudent').addEventListener('click', () => demoLogin('student'));
+document.getElementById('demoTeacher').addEventListener('click', () => demoLogin('teacher'));
+(async () => {
+  try {
+    const demo = await api('/api/auth/demo');
+    if (demo && demo.enabled) document.getElementById('demoBox').hidden = false;
+  } catch { /* demo mode unavailable — keep the box hidden */ }
+})();
+
 // If already logged in, skip straight to the right dashboard.
 (async () => {
   try {

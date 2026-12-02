@@ -54,6 +54,11 @@ Then open **http://localhost:3000**.
    - `TEACHER_USERNAME` / `TEACHER_PASSWORD` (8+ chars), optionally
      `TEACHER_NAME`, `TEACHER_SUBJECT`
    - optionally `DEMO_STUDENT_ID` / `DEMO_STUDENT_PASSWORD` for judges
+   - `DEMO_MODE` = `true` to show **Try as Student** / **Try as Teacher**
+     buttons on the login page, so visitors (e.g. competition judges) can
+     explore without any login details. The demo accounts' passwords can't
+     be changed or reset, and the demo student can't be deactivated, so one
+     visitor can't lock out the next.
 5. Deploy. Your site is at `https://<name>.onrender.com`.
 
 **Free-plan caveats:** the free filesystem is wiped on every restart, redeploy,

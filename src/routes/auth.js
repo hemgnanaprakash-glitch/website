@@ -6,8 +6,29 @@ const {
 } = require('../auth');
 const { isLoginLimited, recordFailedLogin, clearLoginAttempts } = require('../rateLimit');
 const { isValidPassword } = require('../util');
+const { isDemoMode, isDemoAccount, getDemoUser } = require('../demo');
 
 const router = express.Router();
+
+// Demo mode: lets visitors (e.g. competition judges) explore without any
+// login details. Disabled unless DEMO_MODE=true.
+router.get('/demo', (_req, res) => {
+  res.json({ enabled: isDemoMode() });
+});
+
+router.post('/demo-login', (req, res) => {
+  if (!isDemoMode()) return res.status(404).json({ error: 'Demo mode is not enabled.' });
+  const role = req.body && req.body.role;
+  if (role !== 'student' && role !== 'teacher') {
+    return res.status(400).json({ error: 'Role must be "student" or "teacher".' });
+  }
+  const user = getDemoUser(role);
+  if (!user || !user.active) return res.status(503).json({ error: 'Demo account is unavailable. Please refresh and try again.' });
+
+  const { token } = createSession(role, user.id);
+  setSessionCookie(res, token, req);
+  res.json({ role, name: user.name, mustChangePassword: false });
+});
 
 router.post('/student/login', (req, res) => {
   const { studentId, password } = req.body || {};
@@ -91,6 +112,9 @@ router.get('/me', (req, res) => {
 // teacher resets/generates a temporary password.
 router.post('/change-password', (req, res) => {
   if (!req.auth) return res.status(401).json({ error: 'Not logged in.' });
+  if (isDemoAccount(req.auth.role, req.auth.userId)) {
+    return res.status(403).json({ error: 'Passwords can\'t be changed on demo accounts.' });
+  }
   const { currentPassword, newPassword } = req.body || {};
   if (typeof currentPassword !== 'string' || !isValidPassword(newPassword)) {
     return res.status(400).json({ error: 'Current password and a new password (min 8 characters) are required.' });

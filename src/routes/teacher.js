@@ -2,6 +2,7 @@ const express = require('express');
 const db = require('../db');
 const { requireRole, hashPassword } = require('../auth');
 const { generateTempPassword, generateStudentId, isValidPassword, isNonEmptyString } = require('../util');
+const { isDemoStudentRow } = require('../demo');
 
 const router = express.Router();
 router.use(requireRole('teacher'));
@@ -129,6 +130,7 @@ router.post('/students/:id/reset-password', (req, res) => {
   const id = Number(req.params.id);
   const student = db.prepare('SELECT * FROM students WHERE id = ?').get(id);
   if (!student) return res.status(404).json({ error: 'Student not found.' });
+  if (isDemoStudentRow(student)) return res.status(403).json({ error: 'The demo student\'s password can\'t be reset. Try it on a student you create.' });
 
   const { newPassword } = req.body || {};
   const tempPassword = isValidPassword(newPassword) ? newPassword : generateTempPassword();
@@ -152,6 +154,7 @@ router.post('/students/:id/active', (req, res) => {
 
   const student = db.prepare('SELECT * FROM students WHERE id = ?').get(id);
   if (!student) return res.status(404).json({ error: 'Student not found.' });
+  if (isDemoStudentRow(student) && !active) return res.status(403).json({ error: 'The demo student can\'t be deactivated. Try it on a student you create.' });
 
   db.prepare(`UPDATE students SET active = ?, updated_at = datetime('now') WHERE id = ?`).run(active ? 1 : 0, id);
   res.json({ ok: true });

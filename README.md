@@ -44,6 +44,25 @@ npm start
 
 Then open **http://localhost:3000**.
 
+## Free hosting on Render
+
+1. Push this folder to a GitHub repo (`node_modules/` and `data/*.db` are gitignored).
+2. On render.com, sign up free → **New → Web Service** → connect the repo.
+3. Settings: Runtime **Node**, Build command `npm install`, Start command
+   `npm start`, Instance type **Free**.
+4. Under **Environment**, add:
+   - `TEACHER_USERNAME` / `TEACHER_PASSWORD` (8+ chars), optionally
+     `TEACHER_NAME`, `TEACHER_SUBJECT`
+   - optionally `DEMO_STUDENT_ID` / `DEMO_STUDENT_PASSWORD` for judges
+5. Deploy. Your site is at `https://<name>.onrender.com`.
+
+**Free-plan caveats:** the free filesystem is wiped on every restart, redeploy,
+or after 15 minutes idle, so the SQLite database starts empty each time. The
+accounts above are recreated automatically on startup (`src/seed.js`), but
+anything created in the app (extra students, requests, sessions) is lost.
+The first visit after idling takes about a minute to wake up. Open the site
+a few minutes before judging, and keep it busy while judges use it.
+
 ## How it works
 
 ### Login

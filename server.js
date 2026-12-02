@@ -7,8 +7,10 @@ const authRoutes = require('./src/routes/auth');
 const studentRoutes = require('./src/routes/student');
 const teacherRoutes = require('./src/routes/teacher');
 const { seedFromEnv } = require('./src/seed');
+const { seedDemoAccounts } = require('./src/demo');
 
 seedFromEnv();
+seedDemoAccounts();
 
 const app = express();
 app.disable('x-powered-by');
